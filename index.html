@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Football Data – Accueil</title>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #000;
+            color: #fff;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* NAVBAR */
+        nav {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            padding: 18px 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 200;
+            backdrop-filter: blur(6px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        nav ul {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            list-style: none;
+        }
+        nav a {
+            color: #8bc34a;
+            font-size: 1.2rem;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        nav a:hover { color: #b4ff72; }
+
+        /* HERO */
+        .hero {
+            height: 100vh;
+            width: 100%;
+            background: url('football.jpg') center/cover no-repeat;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+        }
+        .hero::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.55);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 900px;
+            animation: fadeIn 1.5s ease-out;
+        }
+        .hero-title {
+            font-size: 4rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            stroke: #8bc34a;
+            stroke-width: 2px;
+            fill: transparent;
+            paint-order: stroke fill;
+            animation: titleAnimation 3s ease-in-out infinite;
+        }
+
+        @keyframes titleAnimation {
+            0% {
+                stroke-dasharray: 0 200;
+                stroke-dashoffset: 0;
+                fill: transparent;
+            }
+            70% {
+                stroke-dasharray: 200 0;
+                stroke-dashoffset: 200;
+                fill: transparent;
+            }
+            80% {
+                fill: transparent;
+            }
+            100% {
+                fill: #ffffff;
+            }
+        }
+        .hero-subtitle {
+            margin-top: 15px;
+            font-size: 1.5rem;
+            font-weight: 300;
+            color: #ddd;
+        }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .cta-btn {
+            margin-top: 40px;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            border: 2px solid #8bc34a;
+            color: #8bc34a;
+            background: transparent;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .cta-btn:hover {
+            background: #8bc34a;
+            color: #000;
+        }
+
+        /* SECTIONS */
+        .section {
+            padding: 100px 0;
+            background: #000;
+        }
+
+        .section-grid {
+            max-width: 1200px;
+            margin: auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            width: 100%;
+            height: 420px;
+            margin-top: 40px;
+        }
+
+        #centerLabel {
+            position: absolute;
+            top: 55%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 28px;
+            font-weight: bold;
+            color: white;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity .15s ease-in-out;
+        }
+
+        .chart {
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            cursor: pointer;
+            transition: transform .3s ease, box-shadow .3s ease;
+        }
+        .chart:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 18px rgba(140,255,100,0.5);
+        }
+
+        .zoom-hint {
+            position: absolute;
+            bottom: 8px;
+            right: 12px;
+            color: #fff;
+            font-size: 0.85rem;
+            font-weight: 300;
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        #chart2 {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        /* Image container pour chaque barre */
+        .player-image-container {
+            position: absolute;
+            overflow: hidden;
+            z-index: 10;
+            clip-path: inset(0);
+            pointer-events: auto;
+            cursor: pointer;
+        }
+        
+        .player-image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            opacity: 1;
+            pointer-events: none;
+        }
+
+        /* MODALE */
+        #modalChart {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.92);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            flex-direction: column;
+        }
+
+        #modalChart.clickable-background {
+            cursor: pointer;
+        }
+
+        #modalTitle {
+            color: #fff;
+            font-size: 1.8rem;
+            font-weight: 300;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        #chartFull {
+            width: 90vw;
+            height: 90vh;
+            pointer-events: auto;
+        }
+
+        #modalTitle {
+            pointer-events: none;
+        }
+
+        /* MODALE DÉTAILS JOUEUR */
+        #playerDetailsModal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+
+        .player-details-content {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            border: 2px solid #8bc34a;
+            box-shadow: 0 0 30px rgba(139, 195, 74, 0.3);
+            animation: slideIn 0.3s ease-out;
+            position: relative;
+        }
+
+        @keyframes slideIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .player-details-header {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(139, 195, 74, 0.3);
+        }
+
+        .player-details-image {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            object-position: center top;
+            border: 3px solid #8bc34a;
+        }
+
+        .player-details-info h2 {
+            color: #8bc34a;
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        .player-details-info .rating {
+            font-size: 1.5rem;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .player-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .stat-item {
+            background: rgba(139, 195, 74, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #8bc34a;
+        }
+
+        .stat-label {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            color: #fff;
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .close-details-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: transparent;
+            border: 2px solid #8bc34a;
+            color: #8bc34a;
+            font-size: 1.5rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: 0.3s;
+            z-index: 1;
+        }
+
+        .close-details-btn:hover {
+            background: #8bc34a;
+            color: #000;
+        }
+
+        .close-modal-btn {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 3rem;
+            cursor: pointer;
+            transition: 0.3s;
+            z-index: 10002;
+            font-weight: 300;
+            opacity: 0.8;
+        }
+
+        .close-modal-btn:hover {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <ul>
+        <li><a class="navlink" href="#hero">Accueil</a></li>
+        <li><a class="navlink" href="#section1">Graphique 1</a></li>
+        <li><a class="navlink" href="#section2">Graphique 2</a></li>
+        <li><a class="navlink" href="#section3">Graphique 3</a></li>
+    </ul>
+</nav>
+
+<section class="hero" id="hero">
+    <div class="hero-content">
+        <h1 class="hero-title">Football Data</h1>
+        <p class="hero-subtitle">Analyse des joueurs de foot dans le monde</p>
+        <button class="cta-btn" onclick="document.querySelector('#section1').scrollIntoView({behavior:'smooth'})">Découvrir</button>
+    </div>
+</section>
+
+<!-- SECTION 1 -->
+<section id="section1" class="section">
+    <div class="section-grid">
+        <div>
+            <h2 style="color:#8bc34a;font-size:2.5rem;margin-bottom:20px;">TOP 5 des pays dans le monde du foot !</h2>
+            <p style="color:#ccc;font-size:1.2rem;">
+                Ce graphique représente le Top 5 des pays comptant le plus grand nombre de joueurs professionnels dans notre base de données FIFA.
+Il met en évidence les nations les plus représentées, en montrant combien de joueurs proviennent de chaque pays.
+On observe ainsi que l'Angleterre, l'Allemagne, l'Espagne, la France et l'Argentine sont les pays qui regroupent le plus de joueurs, illustrant leur importance et leur influence dans le monde du football.
+
+            </p>
+        </div>
+
+        <div class="chart-wrapper">
+            <div id="centerLabel"></div>
+            <div id="chart1" class="chart"></div>
+            <div class="zoom-hint">Cliquez pour agrandir</div>
+        </div>
+    </div>
+</section>
+
+<!-- SECTION 2 -->
+<section id="section2" class="section">
+    <div class="section-grid">
+        <div>
+            <h2 style="color:#8bc34a;font-size:2.5rem;margin-bottom:20px;">Top des joueurs par pays !</h2>
+            <p style="color:#ccc;font-size:1.2rem;">
+              Ce graphique présente, pour chacun des 5 pays les plus représentés dans notre base de données FIFA, leur meilleur joueur basé sur la note générale.
+On retrouve ainsi Harry Kane pour l'Angleterre, Toni Kroos pour l'Allemagne, David De Gea pour l'Espagne, N'Golo Kanté pour la France et Lionel Messi pour l'Argentine.
+
+Ces joueurs sont reconnus comme des références mondiales à leurs postes respectifs, et incarnent la performance et l'excellence de leur pays dans le football professionnel. Le graphique permet de comparer visuellement leurs notes globales afin de mettre en lumière les forces de chaque nation parmi ce Top 5.
+            </p>
+        </div>
+        <div class="chart-wrapper">
+            <div id="chart2" class="chart"></div>
+            <div class="zoom-hint">Cliquez pour agrandir</div>
+        </div>
+    </div>
+</section>
+
+<section id="section3" class="section">
+    <div class="section-grid" style="grid-template-columns: 1fr;">
+        <div style="text-align:center;margin-bottom:15px;">
+            <h2 style="color:#8bc34a;font-size:2.5rem;margin-bottom:20px;">Comparaison des Compétences</h2>
+            <p style="color:#ccc;font-size:1.2rem;max-width:800px;margin:0 auto;">
+                Ce graphique radar permet de comparer les compétences des joueurs sur 6 axes : Tir, Passes, Dribble, Défense, Physique et Vitesse.
+                Sélectionnez un ou plusieurs joueurs ci-dessous pour afficher leur profil !
+            </p>
+        </div>
+        
+        <div style="display:grid;grid-template-columns:1fr;gap:15px;">
+            <div class="chart-wrapper" style="height:500px;margin-top:0;">
+                <div id="chart3" style="width:100%;height:100%;background:rgba(255,255,255,0.1);border-radius:15px;"></div>
+            </div>
+            
+            <!-- Joueurs sélectionnés -->
+            <div id="selectedPlayersList" style="min-height:60px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;">
+                <div style="color:#999;font-style:italic;">Aucun joueur sélectionné - Choisissez ci-dessous</div>
+            </div>
+            
+            <!-- Top 20 joueurs -->
+            <div>
+                <h3 style="color:#8bc34a;font-size:1.5rem;margin-bottom:15px;text-align:center;">Top 20 des meilleurs joueurs (Base de données FIFA)</h3>
+                <div id="topPlayersList" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div id="modalChart">
+    <div id="modalTitle">Cliquez sur un joueur pour voir ses stats détaillées</div>
+    <button class="close-modal-btn" onclick="closeModalChart()">×</button>
+    <div id="chartFull"></div>
+</div>
+
+<div id="playerDetailsModal">
+    <div class="player-details-content">
+        <button class="close-details-btn" onclick="closePlayerDetails()">×</button>
+        <div class="player-details-header">
+            <img id="detailPlayerImage" class="player-details-image" src="" alt="">
+            <div class="player-details-info">
+                <h2 id="detailPlayerName"></h2>
+                <div class="rating">Note: <span id="detailPlayerRating"></span></div>
+            </div>
+        </div>
+        <div class="player-stats">
+            <div class="stat-item">
+                <div class="stat-label">⚽ Buts marqués</div>
+                <div class="stat-value" id="detailGoals"></div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">🎯 Passes décisives</div>
+                <div class="stat-value" id="detailAssists"></div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">🏟️ Clubs</div>
+                <div class="stat-value" id="detailClubs"></div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">🌍 Sélections nationales</div>
+                <div class="stat-value" id="detailCaps"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>
+
+<script>
+/* -----------------
+   GRAPH 1 DONUT
+------------------ */
+var chart1 = echarts.init(document.getElementById('chart1'));
+var centerLabel = document.getElementById("centerLabel");
+
+var option1 = {
+  tooltip: { 
+    trigger: 'item',
+    formatter: function(params) {
+        return `
+            <strong>${params.name}</strong><br>
+            ${params.value} joueurs
+        `;
+    }
+  },
+  legend: {
+    top: '10px',
+    left: 'center',
+    textStyle: { color: '#fff' },
+    itemWidth: 30,
+    itemHeight: 20,
+    data: [
+      { name: 'Angleterre' },
+      { name: 'Allemagne' },
+      { name: 'Espagne' },
+      { name: 'France' },
+      { name: 'Argentine' }
+    ]
+  },
+  series: [{
+      type: 'pie',
+      radius: ['40%', '70%'],
+      center: ['50%', '55%'],
+      padAngle: 5,
+      itemStyle: { borderRadius: 10 },
+      label: { show: false },
+      labelLine: { show: false },
+      data: [
+        { value: 1658, name: 'Angleterre',
+          itemStyle: { color: new echarts.graphic.LinearGradient(0,0,1,1,[{offset:0, color:'#ff0000'},{offset:1, color:'#ffffff'}]) }},
+        { value: 1199, name: 'Allemagne',
+          itemStyle: { color: new echarts.graphic.LinearGradient(0,0,1,1,[{offset:0, color:'#000'},{offset:0.5, color:'#ff0000'},{offset:1, color:'#ffcc00'}]) }},
+        { value: 1070, name: 'Espagne',
+          itemStyle: { color: new echarts.graphic.LinearGradient(0,0,1,1,[{offset:0, color:'#ffe600'},{offset:1, color:'#ff0000'}]) }},
+        { value: 925, name: 'France',
+          itemStyle: { color: new echarts.graphic.LinearGradient(0,0,1,1,[{offset:0, color:'#0055a4'},{offset:0.5, color:'#fff'},{offset:1, color:'#ef4135'}]) }},
+        { value: 904, name: 'Argentine',
+          itemStyle: { color: new echarts.graphic.LinearGradient(0,0,1,1,[{offset:0, color:'#6bc6ff'},{offset:1, color:'#fff'}]) }}
+      ]
+  }]
+};
+
+chart1.setOption(option1);
+
+/* Label au centre du donut */
+chart1.on("mouseover", function(params) {
+    centerLabel.innerText = params.name;
+    centerLabel.style.opacity = 1;
+});
+chart1.on("mouseout", function() {
+    centerLabel.style.opacity = 0;
+});
+
+/* Modal zoom du donut */
+const modal = document.getElementById("modalChart");
+const fullChart = echarts.init(document.getElementById("chartFull"));
+
+function closeModalChart() {
+    modal.style.display = "none";
+    document.getElementById('modalTitle').style.display = 'none';
+    fullChart.dispatchAction({ type: 'hideTip' });
+    chart2.dispatchAction({ type: 'hideTip' });
+    const modalContainer = document.getElementById('chartFull');
+    const oldImages = modalContainer.querySelectorAll('.player-image-container');
+    oldImages.forEach(img => img.remove());
+}
+
+document.getElementById("chart1").addEventListener("click", () => {
+    chart2.dispatchAction({ type: 'hideTip' });
+    
+    const modalContainer = document.getElementById('chartFull');
+    const oldImages = modalContainer.querySelectorAll('.player-image-container');
+    oldImages.forEach(img => img.remove());
+    
+    document.getElementById('modalTitle').style.display = 'none';
+    
+    modal.style.display = "flex";
+    setTimeout(() => {
+        fullChart.clear();
+        fullChart.setOption({
+            ...option1,
+            series: [{
+                ...option1.series[0],
+                label: { show: true, fontSize: 30, color: '#fff' },
+                labelLine: { show: true }
+            }]
+        });
+        fullChart.resize();
+    }, 100);
+});
+
+// Modal zoom pour le graphique 2
+let lastClickedPlayerIndex = 0;
+let chartClickHandler = null;
+
+document.getElementById("chart2").addEventListener("click", (e) => {
+    // Cacher tous les tooltips
+    chart2.dispatchAction({ type: 'hideTip' });
+    
+    // Afficher le titre
+    document.getElementById('modalTitle').style.display = 'block';
+    
+    // Ajouter la classe pour rendre le fond cliquable
+    modal.classList.add('clickable-background');
+    
+    modal.style.display = "flex";
+    setTimeout(() => {
+        fullChart.clear(); // Effacer l'ancien graphique
+        fullChart.setOption(option2);
+        fullChart.resize();
+        
+        // Ajouter les images dans la modale
+        const playerNames = ['Harry Kane', 'Toni Kroos', 'David De Gea', 'N\'Golo Kanté', 'Lionel Messi'];
+        const values = [90, 90, 91, 89, 94];
+        const modalContainer = document.getElementById('chartFull');
+        
+        // Nettoyer les anciennes images
+        const oldImages = modalContainer.querySelectorAll('.player-image-container');
+        oldImages.forEach(img => img.remove());
+        
+        setTimeout(() => {
+            playerNames.forEach(function(name, index) {
+                const barPosition = fullChart.convertToPixel('grid', [index, 80]);
+                const barTop = fullChart.convertToPixel('grid', [index, values[index]]);
+                const barHeight = barPosition[1] - barTop[1];
+                const barWidth = 100;
+                
+                const imgContainer = document.createElement('div');
+                imgContainer.className = 'player-image-container';
+                imgContainer.style.left = (barPosition[0] - barWidth/2) + 'px';
+                imgContainer.style.top = barTop[1] + 'px';
+                imgContainer.style.width = barWidth + 'px';
+                imgContainer.style.height = barHeight + 'px';
+                
+                // Ajouter l'événement de clic pour afficher les détails
+                imgContainer.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    lastClickedPlayerIndex = index;
+                    modal.style.display = 'none';
+                    modal.classList.remove('clickable-background');
+                    fullChart.dispatchAction({ type: 'hideTip' });
+                    showPlayerDetails(name, values[index]);
+                });
+                
+                // Ajouter les événements de survol pour le tooltip dans la modale
+                imgContainer.addEventListener('mouseenter', function(e) {
+                    fullChart.dispatchAction({
+                        type: 'showTip',
+                        seriesIndex: 0,
+                        dataIndex: index
+                    });
+                });
+                
+                imgContainer.addEventListener('mousemove', function(e) {
+                    fullChart.dispatchAction({
+                        type: 'showTip',
+                        seriesIndex: 0,
+                        dataIndex: index,
+                        x: e.clientX,
+                        y: e.clientY
+                    });
+                });
+                
+                imgContainer.addEventListener('mouseleave', function() {
+                    fullChart.dispatchAction({
+                        type: 'hideTip'
+                    });
+                });
+                
+                const img = document.createElement('img');
+                img.src = playerImages[name];
+                img.alt = name;
+                
+                imgContainer.appendChild(img);
+                modalContainer.appendChild(imgContainer);
+            });
+            
+            // Supprimer l'ancien événement s'il existe
+            const chartFullEl = document.getElementById('chartFull');
+            if (chartClickHandler) {
+                chartFullEl.removeEventListener('click', chartClickHandler);
+            }
+            
+            // Créer un nouvel événement de clic permanent sur le graphique
+            chartClickHandler = function(e) {
+                // Vérifier si on clique sur une image de joueur - ne rien faire ici
+                if (e.target.closest('.player-image-container')) {
+                    return;
+                }
+                
+                // Si on clique sur le canvas du graphique
+                if (e.target.tagName === 'CANVAS' || e.target === chartFullEl) {
+                    e.stopPropagation();
+                    
+                    const playerNames = ['Harry Kane', 'Toni Kroos', 'David De Gea', 'N\'Golo Kanté', 'Lionel Messi'];
+                    const values = [90, 90, 91, 89, 94];
+                    
+                    // Obtenir la position du clic relative au conteneur
+                    const rect = chartFullEl.getBoundingClientRect();
+                    const clickX = e.clientX - rect.left;
+                    
+                    // Trouver sur quelle barre on a cliqué
+                    let clickedIndex = -1;
+                    for (let i = 0; i < playerNames.length; i++) {
+                        const barPosition = fullChart.convertToPixel('grid', [i, 80]);
+                        const barWidth = 100;
+                        const barLeft = barPosition[0] - barWidth / 2;
+                        const barRight = barPosition[0] + barWidth / 2;
+                        
+                        if (clickX >= barLeft && clickX <= barRight) {
+                            clickedIndex = i;
+                            break;
+                        }
+                    }
+                    
+                    // Si on a cliqué sur une barre, afficher les détails du joueur
+                    if (clickedIndex !== -1) {
+                        lastClickedPlayerIndex = clickedIndex;
+                        modal.style.display = 'none';
+                        modal.classList.remove('clickable-background');
+                        fullChart.dispatchAction({ type: 'hideTip' });
+                        showPlayerDetails(playerNames[clickedIndex], values[clickedIndex]);
+                    }
+                }
+            };
+            
+            chartFullEl.addEventListener('click', chartClickHandler);
+        }, 200);
+    }, 100);
+});
+
+modal.addEventListener("click", (e) => {
+    // Si on clique sur le fond noir de la modale (pas sur le graphique)
+    if (e.target === modal) {
+        modal.style.display = "none";
+        modal.classList.remove('clickable-background');
+        // Cacher le titre
+        document.getElementById('modalTitle').style.display = 'none';
+        // Cacher tous les tooltips
+        fullChart.dispatchAction({ type: 'hideTip' });
+        chart2.dispatchAction({ type: 'hideTip' });
+        // Nettoyer les images quand on ferme la modale
+        const modalContainer = document.getElementById('chartFull');
+        const oldImages = modalContainer.querySelectorAll('.player-image-container');
+        oldImages.forEach(img => img.remove());
+        
+        // Nettoyer l'événement de clic sur le graphique
+        if (chartClickHandler) {
+            document.getElementById('chartFull').removeEventListener('click', chartClickHandler);
+            chartClickHandler = null;
+        }
+    }
+});
+
+
+/* -----------------
+   GRAPH 2 BAR AVEC IMAGES À L'INTÉRIEUR
+------------------ */
+var chart2 = echarts.init(document.getElementById('chart2'));
+
+// Images des joueurs - Mets le nom de tes fichiers images ici
+const playerImages = {
+  'Harry Kane': 'kane.jpg',
+  'Toni Kroos': 'kroos.jpg',
+  'David De Gea': 'degea.jpg',
+  'N\'Golo Kanté': 'kante.jpg',
+  'Lionel Messi': 'messi.jpg'
+};
+
+// Statistiques détaillées des joueurs
+const playerStats = {
+  'Harry Kane': {
+    goals: 213,
+    assists: 47,
+    clubs: 3,
+    nationalCaps: 84,
+    imagePosition: 'center 20%'
+  },
+  'Toni Kroos': {
+    goals: 25,
+    assists: 95,
+    clubs: 4,
+    nationalCaps: 106,
+    imagePosition: 'center 15%'
+  },
+  'David De Gea': {
+    goals: 0,
+    assists: 1,
+    clubs: 2,
+    nationalCaps: 45,
+    imagePosition: 'center 15%'
+  },
+  'N\'Golo Kanté': {
+    goals: 13,
+    assists: 16,
+    clubs: 4,
+    nationalCaps: 53,
+    imagePosition: 'center 15%'
+  },
+  'Lionel Messi': {
+    goals: 672,
+    assists: 268,
+    clubs: 4,
+    nationalCaps: 172,
+    imagePosition: 'center 12%'
+  }
+};
+
+// Fonction pour afficher les détails d'un joueur
+function showPlayerDetails(playerName, rating) {
+  const modal = document.getElementById('playerDetailsModal');
+  const stats = playerStats[playerName];
+  
+  const playerImg = document.getElementById('detailPlayerImage');
+  playerImg.src = playerImages[playerName];
+  playerImg.style.objectPosition = stats.imagePosition;
+  
+  document.getElementById('detailPlayerName').textContent = playerName;
+  document.getElementById('detailPlayerRating').textContent = rating;
+  document.getElementById('detailGoals').textContent = stats.goals;
+  document.getElementById('detailAssists').textContent = stats.assists;
+  document.getElementById('detailClubs').textContent = stats.clubs;
+  document.getElementById('detailCaps').textContent = stats.nationalCaps;
+  
+  modal.style.display = 'flex';
+}
+
+// Fonction pour fermer les détails et revenir au graphique zoomé
+function closePlayerDetails() {
+  document.getElementById('playerDetailsModal').style.display = 'none';
+  
+  // Réafficher la modale du graphique
+  modal.style.display = 'flex';
+  modal.classList.add('clickable-background');
+  document.getElementById('modalTitle').style.display = 'block';
+  
+  // S'assurer que le graphique est bien visible
+  setTimeout(() => {
+    fullChart.resize();
+  }, 100);
+}
+
+var option2 = {
+  tooltip: { 
+    trigger: 'axis', 
+    axisPointer: { type: 'shadow' },
+    formatter: function(params) {
+      return `<strong>${params[0].name}</strong><br/>Note: ${params[0].value}`;
+    }
+  },
+
+  grid: {
+    left: '10%',
+    right: '10%',
+    bottom: '15%',
+    top: '10%',
+    containLabel: true
+  },
+
+  xAxis: {
+    type: 'category',
+    data: ['Harry Kane', 'Toni Kroos', 'David De Gea', 'N\'Golo Kanté', 'Lionel Messi'],
+    axisLabel: { 
+      interval: 0, 
+      rotate: 20, 
+      color: '#fff', 
+      fontSize: 13 
+    }
+  },
+
+  yAxis: {
+    min: 80, 
+    max: 95, 
+    interval: 5,
+    axisLabel: { color: '#fff' },
+    splitLine: { show: true, lineStyle: { color: 'rgba(255,255,255,0.15)' } }
+  },
+
+  series: [{
+    type: 'bar',
+    barWidth: '50%',
+    data: [90, 90, 91, 89, 94],
+    itemStyle: {
+      color: 'transparent',
+      borderColor: 'transparent',
+      borderWidth: 0
+    },
+    emphasis: {
+      itemStyle: {
+        shadowBlur: 10,
+        shadowColor: 'rgba(139, 195, 74, 0.5)'
+      }
+    }
+  }]
+};
+
+chart2.setOption(option2);
+
+// Ajouter les images PAR-DESSUS les barres avec proportions normales
+chart2.on('finished', function() {
+  const playerNames = ['Harry Kane', 'Toni Kroos', 'David De Gea', 'N\'Golo Kanté', 'Lionel Messi'];
+  const values = [90, 90, 91, 89, 94];
+  const chart2Container = document.getElementById('chart2');
+  
+  // Nettoyer les anciennes images
+  const oldImages = chart2Container.querySelectorAll('.player-image-container');
+  oldImages.forEach(img => img.remove());
+  
+  playerNames.forEach(function(name, index) {
+    const barPosition = chart2.convertToPixel('grid', [index, 80]);
+    const barTop = chart2.convertToPixel('grid', [index, values[index]]);
+    const barHeight = barPosition[1] - barTop[1];
+    const barWidth = 50;
+    
+    // Créer un conteneur pour l'image
+    const imgContainer = document.createElement('div');
+    imgContainer.className = 'player-image-container';
+    imgContainer.style.left = (barPosition[0] - barWidth/2) + 'px';
+    imgContainer.style.top = barTop[1] + 'px';
+    imgContainer.style.width = barWidth + 'px';
+    imgContainer.style.height = barHeight + 'px';
+    
+    // Ajouter les événements de survol pour afficher le tooltip
+    imgContainer.addEventListener('mouseenter', function(e) {
+      chart2.dispatchAction({
+        type: 'showTip',
+        seriesIndex: 0,
+        dataIndex: index
+      });
+    });
+    
+    imgContainer.addEventListener('mousemove', function(e) {
+      chart2.dispatchAction({
+        type: 'showTip',
+        seriesIndex: 0,
+        dataIndex: index,
+        x: e.clientX,
+        y: e.clientY
+      });
+    });
+    
+    imgContainer.addEventListener('mouseleave', function() {
+      chart2.dispatchAction({
+        type: 'hideTip'
+      });
+    });
+    
+    // Créer l'image
+    const img = document.createElement('img');
+    img.src = playerImages[name];
+    img.alt = name;
+    
+    imgContainer.appendChild(img);
+    chart2Container.appendChild(imgContainer);
+  });
+});
+
+// Repositionner les images lors du resize
+window.addEventListener('resize', function() {
+  chart2.resize();
+});
+
+/* -----------------
+   GRAPH 3 RADAR - COMPARAISON COMPÉTENCES
+   Données extraites du fichier FIFA CSV
+------------------ */
+var chart3 = echarts.init(document.getElementById('chart3'));
+
+// ============================================
+// TOP 20 JOUEURS EXTRAITS DE LA BASE FIFA CSV
+// ============================================
+const playersDatabase = [
+  { name: 'L. Messi', overall: 94, shooting: 95, passing: 92, dribbling: 97, defending: 33, physical: 66, pace: 88 },
+  { name: 'Cristiano Ronaldo', overall: 94, shooting: 94, passing: 81, dribbling: 88, defending: 31, physical: 79, pace: 90 },
+  { name: 'Neymar Jr', overall: 92, shooting: 87, passing: 84, dribbling: 96, defending: 36, physical: 49, pace: 92 },
+  { name: 'L. Suárez', overall: 91, shooting: 92, passing: 82, dribbling: 86, defending: 62, physical: 83, pace: 78 },
+  { name: 'L. Modrić', overall: 91, shooting: 72, passing: 93, dribbling: 90, defending: 83, physical: 58, pace: 76 },
+  { name: 'E. Hazard', overall: 91, shooting: 84, passing: 89, dribbling: 95, defending: 41, physical: 66, pace: 91 },
+  { name: 'K. De Bruyne', overall: 91, shooting: 82, passing: 92, dribbling: 86, defending: 68, physical: 75, pace: 77 },
+  { name: 'De Gea', overall: 91, shooting: 13, passing: 50, dribbling: 38, defending: 80, physical: 64, pace: 57 },
+  { name: 'G. Chiellini', overall: 90, shooting: 33, passing: 59, dribbling: 58, defending: 94, physical: 89, pace: 69 },
+  { name: 'Sergio Ramos', overall: 90, shooting: 63, passing: 80, dribbling: 65, defending: 89, physical: 83, pace: 75 },
+  { name: 'David Silva', overall: 90, shooting: 76, passing: 93, dribbling: 89, defending: 59, physical: 52, pace: 67 },
+  { name: 'D. Godín', overall: 90, shooting: 42, passing: 79, dribbling: 53, defending: 90, physical: 88, pace: 63 },
+  { name: 'T. Kroos', overall: 90, shooting: 76, passing: 92, dribbling: 81, defending: 76, physical: 73, pace: 63 },
+  { name: 'R. Lewandowski', overall: 90, shooting: 91, passing: 83, dribbling: 85, defending: 42, physical: 84, pace: 77 },
+  { name: 'J. Oblak', overall: 90, shooting: 11, passing: 29, dribbling: 16, defending: 80, physical: 78, pace: 51 },
+  { name: 'H. Kane', overall: 90, shooting: 94, passing: 82, dribbling: 80, defending: 56, physical: 84, pace: 70 },
+  { name: 'S. Agüero', overall: 89, shooting: 93, passing: 81, dribbling: 89, defending: 30, physical: 73, pace: 84 },
+  { name: 'M. Neuer', overall: 89, shooting: 13, passing: 55, dribbling: 46, defending: 80, physical: 80, pace: 57 },
+  { name: 'E. Cavani', overall: 89, shooting: 89, passing: 78, dribbling: 80, defending: 52, physical: 78, pace: 75 },
+  { name: 'Sergio Busquets', overall: 89, shooting: 67, passing: 89, dribbling: 80, defending: 90, physical: 77, pace: 51 },
+];
+
+// Trier par note globale (déjà trié)
+const top20Players = playersDatabase;
+
+let selectedPlayers = [];
+const colors = ['#8bc34a', '#ff0000', '#0055a4', '#ffcc00', '#6bc6ff', '#ff6b6b', '#4ecdc4', '#9b59b6'];
+
+// Afficher la liste des Top 20
+function displayTopPlayers() {
+  const container = document.getElementById('topPlayersList');
+  container.innerHTML = top20Players.map(player => `
+    <button onclick="togglePlayer('${player.name}')" 
+            id="btn-${player.name.replace(/\s+/g, '-').replace(/[.']/g, '')}"
+            style="padding:12px 20px;background:#1a1a1a;border:2px solid #8bc34a;color:#fff;border-radius:10px;cursor:pointer;transition:0.3s;font-size:1rem;">
+      ${player.name} (${player.overall})
+    </button>
+  `).join('');
+}
+
+// Afficher les joueurs sélectionnés avec croix
+function displaySelectedPlayers() {
+  const container = document.getElementById('selectedPlayersList');
+  if (selectedPlayers.length === 0) {
+    container.innerHTML = '<div style="color:#999;font-style:italic;">Aucun joueur sélectionné - Choisissez ci-dessous</div>';
+    return;
+  }
+  
+  container.innerHTML = selectedPlayers.map((playerName, idx) => `
+    <div style="display:flex;align-items:center;gap:8px;background:${colors[idx]};padding:8px 15px;border-radius:20px;color:#000;font-weight:bold;">
+      <span>${playerName}</span>
+      <button onclick="removePlayer('${playerName}')" 
+              style="background:transparent;border:none;color:#000;font-size:1.3rem;cursor:pointer;font-weight:bold;line-height:1;">
+        ×
+      </button>
+    </div>
+  `).join('');
+}
+
+// Mettre à jour le graphique radar
+function updateRadarChart() {
+  const data = selectedPlayers.map(playerName => {
+    const player = playersDatabase.find(p => p.name === playerName);
+    return {
+      name: playerName,
+      value: [player.shooting, player.passing, player.dribbling, player.defending, player.physical, player.pace]
+    };
+  });
+
+  const option3 = {
+    backgroundColor: 'transparent',
+    tooltip: {
+      trigger: 'item',
+      formatter: function(params) {
+        const labels = ['Tir', 'Passes', 'Dribble', 'Défense', 'Physique', 'Vitesse'];
+        let result = `<strong>${params.name}</strong><br/>`;
+        params.value.forEach((val, idx) => {
+          result += `${labels[idx]}: ${val}<br/>`;
+        });
+        return result;
+      }
+    },
+    legend: {
+      show: false
+    },
+    radar: {
+      indicator: [
+        { name: 'Tir', max: 100 },
+        { name: 'Passes', max: 100 },
+        { name: 'Dribble', max: 100 },
+        { name: 'Défense', max: 100 },
+        { name: 'Physique', max: 100 },
+        { name: 'Vitesse', max: 100 }
+      ],
+      center: ['50%', '50%'],
+      radius: '65%',
+      name: {
+        textStyle: { color: '#8bc34a', fontSize: 16, fontWeight: 'bold' }
+      },
+      splitArea: {
+        areaStyle: {
+          color: ['rgba(139, 195, 74, 0.05)', 'rgba(139, 195, 74, 0.1)']
+        }
+      },
+      splitLine: {
+        lineStyle: { color: 'rgba(139, 195, 74, 0.3)' }
+      },
+      axisLine: {
+        lineStyle: { color: 'rgba(139, 195, 74, 0.5)' }
+      }
+    },
+    series: [{
+      type: 'radar',
+      data: data.map((d, idx) => ({
+        ...d,
+        itemStyle: { color: colors[idx] },
+        lineStyle: { color: colors[idx], width: 3 },
+        areaStyle: { color: colors[idx], opacity: 0.3 }
+      }))
+    }]
+  };
+
+  chart3.setOption(option3);
+}
+
+// Ajouter/retirer un joueur
+function togglePlayer(playerName) {
+  if (selectedPlayers.includes(playerName)) {
+    removePlayer(playerName);
+  } else {
+    if (selectedPlayers.length >= 8) {
+      alert('Maximum 8 joueurs peuvent être comparés en même temps');
+      return;
+    }
+    selectedPlayers.push(playerName);
+    updateUI();
+  }
+}
+
+function removePlayer(playerName) {
+  selectedPlayers = selectedPlayers.filter(p => p !== playerName);
+  updateUI();
+}
+
+function updateUI() {
+  displaySelectedPlayers();
+  updateRadarChart();
+  
+  // Mettre à jour les styles des boutons
+  top20Players.forEach(player => {
+    const btn = document.getElementById(`btn-${player.name.replace(/\s+/g, '-').replace(/[.']/g, '')}`);
+    if (btn) {
+      if (selectedPlayers.includes(player.name)) {
+        btn.style.background = '#8bc34a';
+        btn.style.color = '#000';
+      } else {
+        btn.style.background = '#1a1a1a';
+        btn.style.color = '#fff';
+      }
+    }
+  });
+}
+
+// Initialiser
+displayTopPlayers();
+updateRadarChart();
+</script>
+
+</body>
+</html>
